@@ -4,30 +4,180 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#006F68">
+<meta name="description" content="株シミュレーター10.3および株シミュレーターLIFE（非オンライン版）のレガシーソフトウェアサポート方針、対応範囲、利用上の注意を説明します。">
 <title>株シミュレーター（非オンライン版）サポート方針 | BAINARI</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7f7;color:#222;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"Noto Sans JP",sans-serif;line-height:1.85}
-header{background:#006F68;color:#fff;padding:22px 20px}header a{color:#fff;text-decoration:none;font-weight:700}
-main{max-width:900px;margin:38px auto;padding:0 20px 60px}.panel{background:#fff;border-radius:16px;padding:34px;box-shadow:0 5px 20px rgba(0,0,0,.07)}
-.date{color:#079C94;font-weight:700}.tag{display:inline-block;background:#fff2e8;color:#9b4b0b;padding:4px 10px;border-radius:5px;font-size:13px;font-weight:700}
-h1{color:#006F68;line-height:1.5;font-size:clamp(25px,4vw,36px);margin:12px 0 20px}h2{color:#006F68;font-size:21px;margin:28px 0 10px}
-ul{padding-left:1.5em}.info{background:#f0f8f7;border-left:5px solid #079C94;padding:14px 18px;border-radius:8px;margin-top:22px}
-a.btn{display:inline-block;background:#079C94;color:#fff;text-decoration:none;padding:11px 22px;border-radius:24px;font-weight:700;margin-top:18px}
-footer{text-align:center;color:#777;padding:20px;font-size:13px}
-@media(max-width:600px){.panel{padding:23px 19px}main{margin-top:22px;padding:0 13px 40px}}
+:root{--green:#006F68;--mint:#079C94;--ink:#263331;--muted:#687572;--line:#e2eae8;--bg:#f3f7f6;--pale:#edf7f5;--amber:#fff5e9;--amberline:#d98a36}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"Noto Sans JP",sans-serif;line-height:1.9}
+header{background:var(--green);color:#fff;padding:17px 22px}
+header a{color:#fff;text-decoration:none;font-weight:750;letter-spacing:.02em}
+main{max-width:980px;margin:30px auto;padding:0 18px 64px}
+.panel{background:#fff;border-radius:18px;padding:clamp(22px,4vw,42px);box-shadow:0 5px 22px rgba(0,0,0,.055)}
+.meta{display:flex;gap:9px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.tag{display:inline-block;background:#fff1e4;color:#94500f;padding:3px 11px;border-radius:20px;font-size:12px;font-weight:800}
+h1{color:var(--green);font-size:clamp(26px,4.5vw,38px);line-height:1.45;margin:14px 0}
+.lead{font-size:17px;color:#465451}
+h2{font-size:22px;color:var(--green);margin:38px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+h3{font-size:17px;color:#315c57;margin:23px 0 7px}
+p{margin:10px 0}
+ul,ol{padding-left:1.5em}
+li{margin:5px 0}
+.notice{background:var(--pale);border-left:5px solid var(--mint);padding:17px 19px;border-radius:9px;margin:22px 0}
+.warning{background:var(--amber);border-left:5px solid var(--amberline);padding:17px 19px;border-radius:9px;margin:22px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:15px 0}
+.tile{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
+.tile strong{display:block;color:var(--green);margin-bottom:5px}
+table{width:100%;border-collapse:collapse;margin:15px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:12px;text-align:left;vertical-align:top}
+th{background:#f0f7f5;color:#285b55;width:27%}
+.toc{background:#f7faf9;border:1px solid var(--line);padding:17px 20px;border-radius:12px;margin:24px 0}
+.toc strong{color:var(--green)}
+.toc ol{margin:8px 0 0}
+.toc a{color:#087c74;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.faq{padding:15px 0;border-bottom:1px solid var(--line)}
+.faq:last-child{border-bottom:0}
+.faq strong{display:block;color:#285b55;margin-bottom:5px}
+.btn{display:inline-block;background:var(--mint);color:#fff;text-decoration:none;padding:12px 22px;border-radius:26px;font-weight:750;margin-top:12px}
+.btn:hover{filter:brightness(.94)}
+.small{font-size:13px;color:var(--muted)}
+footer{text-align:center;color:#77827f;padding:22px;font-size:13px}
+@media(max-width:650px){main{margin:17px auto;padding:0 11px 40px}.panel{border-radius:13px}.grid{grid-template-columns:1fr}table{font-size:13px}th,td{padding:9px}th{width:31%}h2{font-size:20px}}
 </style>
 </head>
 <body>
 <header><a href="https://bainarinoakaunto.github.io/bainariweb/">BAINARI 公式ホームページ</a></header>
-<main><article class="panel">
-<div class="date">2026年12月14日</div><div class="tag">サポート方針変更</div>
-<h1>株シミュレーター（非オンライン版）サポート方針変更のお知らせ</h1>
-<p>2026年12月14日より、以下のソフトウェアを「レガシーソフトウェアサポートモデル」へ移行します。</p>
-<h2>対象ソフトウェア</h2><ul><li>株シミュレーター10.3</li><li>株シミュレーターLIFE（非オンライン版）</li></ul>
-<h2>変更内容</h2><p>今後は新機能の追加やデザイン変更などの積極的な開発を終了し、既存機能の維持と重大な不具合への対応を中心とします。軽微な不具合や個別PC環境への対応は原則行わず、新しいPC・OSでの動作も保証しません。</p>
-<h2>変更の理由</h2><p>開発・保守の負担を見直し、後継サービスや今後の開発に資源を集中させるためです。</p>
-<h2>今後の利用について</h2><p>正常に利用できない場合は、後継サービス「株シミュレーターLIFEオンライン（α版）」をご利用ください。サポート情報は原則3か月ごとに更新します。</p>
-<div class="info"><strong>適用範囲：</strong>本方針は非オンライン版のみが対象です。オンライン版への影響はありません。<br><strong>適用開始日：</strong>2026年12月14日</div>
+<main>
+<article class="panel">
+<div class="meta"><span>最終方針制定日：2026年12月14日</span><span class="tag">重要なお知らせ</span><span class="tag">レガシーソフトウェアサポート</span></div>
+<h1>株シミュレーター（非オンライン版）<br>サポート方針について</h1>
+<p class="lead">株シミュレーターの非オンライン版は、2026年12月14日より「レガシーソフトウェアサポートモデル」へ移行しました。このページでは、移行の理由、今後の保守内容、対応範囲、利用時の注意点を詳しく説明します。</p>
+
+<div class="notice"><strong>最初にご確認ください</strong><br>対象となるのは非オンライン版のみです。新機能の追加や積極的な改善開発は終了し、今後は既存機能の維持と、利用への影響が大きい重大な不具合への対応を中心とします。オンライン版の運営・開発方針を変更するものではありません。</div>
+
+<nav class="toc" aria-label="目次"><strong>このページの内容</strong><ol>
+<li><a href="#scope">対象ソフトウェア</a></li>
+<li><a href="#meaning">レガシーサポートモデルとは</a></li>
+<li><a href="#support">今後のサポート内容</a></li>
+<li><a href="#not-support">原則として対応しない内容</a></li>
+<li><a href="#compatibility">動作環境・互換性について</a></li>
+<li><a href="#data">データ・設定の取り扱い</a></li>
+<li><a href="#reason">方針変更の理由</a></li>
+<li><a href="#online">オンライン版との関係</a></li>
+<li><a href="#report">不具合を確認した場合</a></li>
+<li><a href="#schedule">今後の情報更新</a></li>
+<li><a href="#faq">よくある質問</a></li>
+</ol></nav>
+
+<h2 id="scope">1. 対象ソフトウェア</h2>
+<p>本方針は、次の非オンライン版ソフトウェアに適用されます。</p>
+<div class="grid">
+<div class="tile"><strong>株シミュレーター10.3</strong>非オンライン版として提供している株式取引シミュレーションソフトウェア。</div>
+<div class="tile"><strong>株シミュレーターLIFE（非オンライン版）</strong>オンライン機能を利用しない従来型の株式取引シミュレーションソフトウェア。</div>
+</div>
+<p>名称が似ているサービスでも、オンライン版は本ページの対象に含まれません。対象かどうか判断できない場合は、利用しているページやアプリの名称をご確認ください。</p>
+
+<h2 id="meaning">2. レガシーソフトウェアサポートモデルとは</h2>
+<p>レガシーソフトウェアサポートモデルとは、長期間利用されている既存ソフトウェアについて、新機能の開発や継続的な刷新を終了し、現在提供している機能をできる限り維持することに重点を置く保守方針です。</p>
+<p>今回の移行により、対象ソフトウェアは「積極的に機能を増やしていく開発段階」から「既存機能を維持し、重大な問題を確認した場合に対応を検討する段階」へ移行します。</p>
+<div class="grid">
+<div class="tile"><strong>これまでの開発の考え方</strong>機能追加、画面改善、使いやすさの向上など、継続的な開発を重視。</div>
+<div class="tile"><strong>今後の保守の考え方</strong>既存機能の維持を基本とし、重大な不具合や広範囲に影響する問題を優先して確認。</div>
+</div>
+<p>レガシーサポートへの移行は、直ちに利用を停止するという意味ではありません。ただし、今後のすべての環境で正常に動作することや、個別の要望に対応できることを保証するものではありません。</p>
+
+<h2 id="support">3. 今後のサポート内容</h2>
+<p>今後は、限られた保守体制の中で、利用への影響や問題の重大性を考慮して対応の要否を判断します。</p>
+<table>
+<thead><tr><th>項目</th><th>今後の方針</th></tr></thead>
+<tbody>
+<tr><td>重大な不具合</td><td>多くの利用者に影響する、または主要機能が利用できなくなるなど、影響が大きい問題を優先して確認します。</td></tr>
+<tr><td>既存機能の維持</td><td>現在の機能が継続して利用できる状態を基本方針とします。ただし、すべての環境での動作を保証するものではありません。</td></tr>
+<tr><td>安全性・信頼性に関わる問題</td><td>影響の大きさを確認し、必要に応じて対応を検討します。</td></tr>
+<tr><td>サポート情報の掲載</td><td>方針や確認済みの重要事項に変更があった場合、このページなどで情報を案内します。</td></tr>
+</tbody>
+</table>
+<p>不具合が報告された場合でも、必ず修正や更新を実施するとは限りません。再現性、影響範囲、原因、修正に必要な作業量などを踏まえて判断します。また、対応時期や修正完了日を事前に約束するものではありません。</p>
+
+<h2 id="not-support">4. 原則として対応しない内容</h2>
+<p>次の内容は、レガシーサポートモデルでは原則として個別対応・新規開発の対象外です。</p>
+<ul>
+<li>新機能の追加、機能拡張、追加要望への対応</li>
+<li>画面デザインや操作方法の大幅な変更</li>
+<li>軽微な表示崩れ、細かな見た目の調整、優先度の低い不具合の修正</li>
+<li>利用者ごとのPC設定や特殊な利用環境に合わせた個別最適化</li>
+<li>新しいOS・ブラウザー・端末への対応を目的とした専用改修</li>
+<li>旧バージョンからの個別データ移行や、利用者ごとの設定復元</li>
+<li>新しい外部サービスや周辺機器との連携機能の追加</li>
+<li>操作方法や利用環境に起因する個別トラブルの調査・解決の保証</li>
+</ul>
+<div class="warning"><strong>ご注意</strong><br>「原則として対応しない」項目であっても、重大な問題に発展していると判断した場合は、状況に応じて確認することがあります。ただし、個別対応をお約束するものではありません。</div>
+
+<h2 id="compatibility">5. 動作環境・互換性について</h2>
+<p>対象ソフトウェアは、今後登場するすべてのPC、OS、ブラウザー、端末での動作を保証しません。OSやブラウザーの更新、セキュリティ仕様の変更、端末性能の違いなどにより、以前と同じように動作しなくなる可能性があります。</p>
+<p>特定のPCだけで発生する問題や、利用者ごとに異なる設定に起因する問題については、原因の特定や修正が難しい場合があります。新しい端末への買い替えやOS更新を予定している場合は、対象ソフトウェアが引き続き利用できるとは限らない点にご注意ください。</p>
+<p>動作しなくなった場合でも、旧環境への復元や個別の互換性修正を提供できるとは限りません。</p>
+
+<h2 id="data">6. データ・設定の取り扱い</h2>
+<p>端末やブラウザーの変更、アプリの再インストール、保存領域の削除、OSの初期化などによって、ソフトウェア内のデータや設定が引き継がれない場合があります。</p>
+<ul>
+<li>重要なデータがある場合は、ソフトウェアに用意されている保存・出力機能の有無を確認してください。</li>
+<li>端末の初期化やブラウザーのデータ削除を行う前に、必要なデータが失われないか確認してください。</li>
+<li>データの復旧、端末間の移行、消失した情報の再作成を保証するものではありません。</li>
+<li>オンライン版と非オンライン版の間で、データや設定が自動的に引き継がれるとは限りません。</li>
+</ul>
+<div class="warning"><strong>重要：</strong>本ページはデータの保存・復旧サービスを提供するものではありません。大切な記録は、利用可能な保存機能を確認したうえで、ご自身でも管理してください。</div>
+
+<h2 id="reason">7. 方針変更の理由</h2>
+<p>ソフトウェアの継続的な開発には、機能の改善だけでなく、動作確認、互換性の検証、不具合調査、保守作業など、多くの時間と作業が必要です。</p>
+<p>複数のサービスを並行して開発・維持する中で、非オンライン版に対して従来と同じ規模の開発・保守を続けることは、今後の開発体制や作業効率の面で負担が大きくなっていました。</p>
+<p>そのため、非オンライン版の積極的な開発を終了し、既存機能の維持と重大な問題への対応に保守範囲を整理します。これにより、後継サービスや今後の新しい開発に、限られた開発資源を集中させることを目的としています。</p>
+<p>今回の変更は、対象ソフトウェアを突然停止することを目的としたものではなく、今後の保守範囲を明確にするための方針変更です。</p>
+
+<h2 id="online">8. オンライン版との関係</h2>
+<div class="notice"><strong>オンライン版は本方針の対象外です。</strong><br>本ページに記載しているレガシーサポートへの移行は、株シミュレーター10.3および株シミュレーターLIFEの非オンライン版に限ります。オンライン版の提供・開発方針を、この変更によって一律に変更するものではありません。</div>
+<p>非オンライン版で正常に利用できない場合や、今後の利用環境に不安がある場合は、後継サービスとして案内しているオンライン版の利用をご検討ください。なお、オンライン版は別のサービスであり、機能、保存方法、利用条件、データの扱いなどが異なる場合があります。</p>
 <a class="btn" href="https://bainarinoakaunto.github.io/Online-Stk-Simu/">株シミュレーターLIFEオンライン（α版）へ</a>
-</article></main><footer>BAINARI</footer>
-</body></html>
+
+<h2 id="report">9. 不具合を確認した場合</h2>
+<p>不具合が発生した場合は、まずページの再読み込みや、通常の利用手順・動作環境の確認を行ってください。個人情報、パスワード、認証情報などを公開の場所に掲載しないようご注意ください。</p>
+<p>問題を報告する場合は、可能な範囲で次の情報を整理すると、状況を把握しやすくなります。</p>
+<ul>
+<li>利用しているソフトウェア名とバージョン</li>
+<li>利用している端末の種類、OS、ブラウザー</li>
+<li>問題が発生した操作と、その直前に行ったこと</li>
+<li>表示されたエラーメッセージ（個人情報などは隠してください）</li>
+<li>毎回発生するか、特定の条件で発生するか</li>
+</ul>
+<p>報告内容を確認したうえで、重大性や再現性などを踏まえて対応の要否を判断します。すべての報告への個別返信、修正、解決を保証するものではありません。</p>
+
+<h2 id="schedule">10. 今後の情報更新</h2>
+<p>サポート方針や重要な変更事項については、原則として3か月ごとを目安に情報を確認・更新します。重大な変更や利用者への影響が大きい事項が発生した場合は、定期更新を待たずに案内する場合があります。</p>
+<p>ここでいう定期更新は、サポート情報の確認・掲載に関するものであり、3か月ごとのソフトウェア更新や不具合修正を約束するものではありません。</p>
+<table>
+<tbody>
+<tr><th>方針適用開始日</th><td>2026年12月14日</td></tr>
+<tr><th>情報更新の目安</th><td>原則3か月ごと</td></tr>
+<tr><th>対象</th><td>株シミュレーター10.3／株シミュレーターLIFE（非オンライン版）</td></tr>
+<tr><th>オンライン版</th><td>本方針の対象外</td></tr>
+</tbody>
+</table>
+
+<h2 id="faq">11. よくある質問</h2>
+<div class="faq"><strong>Q. 2026年12月14日以降、非オンライン版は使えなくなりますか？</strong><p>A. この方針変更によって直ちに利用を停止するものではありません。ただし、今後の端末やOSでの動作は保証されません。</p></div>
+<div class="faq"><strong>Q. 不具合が見つかった場合、修正されますか？</strong><p>A. 重大な不具合は優先して確認しますが、すべての不具合を修正するわけではありません。影響範囲や原因などを踏まえて対応を判断します。</p></div>
+<div class="faq"><strong>Q. 新機能やデザイン改善の要望は受け付けていますか？</strong><p>A. 非オンライン版については、積極的な新機能開発やデザイン改善を終了しています。個別の要望に基づく追加開発は原則行いません。</p></div>
+<div class="faq"><strong>Q. オンライン版もレガシーサポートに移行しますか？</strong><p>A. いいえ。本方針は非オンライン版のみを対象としています。オンライン版への影響はありません。</p></div>
+<div class="faq"><strong>Q. 新しいPCに買い替えても使えますか？</strong><p>A. 新しいPCやOSでの動作は保証されません。環境によっては正常に動作しない可能性があります。</p></div>
+<div class="faq"><strong>Q. 3か月ごとにアップデートされますか？</strong><p>A. 3か月ごとを目安に更新するのはサポート情報です。ソフトウェア本体の定期アップデートを約束するものではありません。</p></div>
+<div class="faq"><strong>Q. 非オンライン版のデータをオンライン版へ移せますか？</strong><p>A. 自動移行や個別のデータ移行は保証していません。オンライン版は別サービスとしてご利用ください。</p></div>
+
+<div class="notice"><strong>最後に</strong><br>これまで株シミュレーターの非オンライン版をご利用いただきありがとうございます。今後は本ページに記載した方針に基づき、既存ソフトウェアの保守範囲を整理して運用します。ご利用の際は、対象範囲と注意事項をご確認ください。</div>
+<p class="small">本ページの内容は、2026年12月14日時点のサポート方針を説明するものです。方針に変更があった場合は、本ページの内容を更新します。</p>
+</article>
+</main>
+<footer>BAINARI 公式ホームページ</footer>
+</body>
+</html>
