@@ -1,102 +1,187 @@
-/* BAINARI maintenance gate
- * data-service-key で中央ステータスの services[].key を指定します。
- * iroiro と同じく60秒ごとに確認し、取得失敗時は元のページ表示を維持します。
+/* BAINARI 共通メンテナンス制御 v20261223-6
+ * 全ページ共通取得仕様:
+ *   GET https://script.google.com/macros/s/.../exec
+ *   JSON: { schemaVersion?, updatedAt?, globalMaintenance?, services:[{key,status,maintenanceStartAt,maintenanceEndAt,...}] }
+ * 旧形式 services[].status / maintenanceStartAt / maintenanceEndAt にも対応。
  */
 (function () {
   'use strict';
 
-  var scriptElement = document.currentScript;
-  var STATUS_API_URL = 'https://script.google.com/macros/s/AKfycbwOJATEtUjlnDH0ufn1ypC4NJwjCtcmFlDanMp5Qwgg2Cc4aY9g8n3Si_oLkUVErP5QaA/exec';
-  var TARGET_KEY = scriptElement ? String(scriptElement.getAttribute('data-service-key') || '').trim() : '';
-  var CHECK_INTERVAL = 60 * 1000;
-  var REQUEST_TIMEOUT = 15000;
-  var ORIGINAL_TITLE = document.title;
-  var checking = false;
-  var maintenanceOverlay = null;
+  var API = 'https://script.google.com/macros/s/AKfycbwOJATEtUjlnDH0ufn1ypC4NJwjCtcmFlDanMp5Qwgg2Cc4aY9g8n3Si_oLkUVErP5QaA/exec';
+  var INTERVAL = 60000;
+  var TIMEOUT = 15000;
+  var busy = false;
+  var shown = false;
+  var timerId = null;
 
-  if (!TARGET_KEY) {
-    console.warn('[BAINARI maintenance] data-service-key が指定されていません。');
-    return;
-  }
-
-  function showMaintenance() {
-    if (maintenanceOverlay || !document.body) return;
-
-    maintenanceOverlay = document.createElement('main');
-    maintenanceOverlay.id = 'bainari-maintenance-screen';
-    maintenanceOverlay.setAttribute('role', 'alert');
-    maintenanceOverlay.setAttribute('aria-live', 'assertive');
-
-    Object.assign(maintenanceOverlay.style, {
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'flex-start',
-      width: '100%',
-      minHeight: '100vh',
-      margin: '0',
-      padding: 'clamp(48px, 12vh, 120px) 20px 40px',
-      overflow: 'auto',
-      background: '#f8f8f8',
-      color: '#333333',
-      textAlign: 'center',
-      boxSizing: 'border-box',
-      fontFamily: 'Arial, "Noto Sans JP", sans-serif'
-    });
-
-    var content = document.createElement('div');
-    Object.assign(content.style, {
-      width: 'min(700px, 100%)',
-      margin: '0 auto'
-    });
-
-    var heading = document.createElement('h2');
-    heading.textContent = 'ただいまメンテナンス中です';
-    Object.assign(heading.style, {
-      fontSize: '24px',
-      fontWeight: 'bold',
-      margin: '0 0 18px'
-    });
-
-    var message = document.createElement('p');
-    message.append(
-      '現在、システムメンテナンスを実施しております。',
-      document.createElement('br'),
-      'ご不便をおかけいたしますが、',
-      document.createElement('br'),
-      'しばらく経ってから再度アクセスしてください。'
-    );
-    Object.assign(message.style, {
-      fontSize: '16px',
-      lineHeight: '1.9',
-      margin: '0'
-    });
-
-    content.append(heading, message);
-    maintenanceOverlay.appendChild(content);
-
-    // 画面への重ね表示は行わず、元ページ全体を置き換えます。
-    document.body.replaceChildren(maintenanceOverlay);
-    document.title = 'メンテナンス中';
-  }
-
-  function hideMaintenance() {
-    if (maintenanceOverlay) {
-      // 置き換えた元ページを確実に戻すため再読み込みします。
-      location.reload();
+  function serviceId() {
+    var v = '';
+    var current = document.currentScript;
+    if (current) v = current.getAttribute('data-bainari-service-id') || current.getAttribute('data-service-key') || '';
+    if (!v) {
+      var scripts = document.querySelectorAll('script[data-bainari-service-id],script[data-service-key]');
+      for (var i = 0; i < scripts.length; i++) {
+        v = scripts[i].getAttribute('data-bainari-service-id') || scripts[i].getAttribute('data-service-key') || '';
+        if (v) break;
+      }
     }
+    if (!v) {
+      var meta = document.querySelector('meta[name="bainari-service-id"],meta[name="data-service-key"]');
+      if (meta) v = meta.getAttribute('content') || '';
+    }
+    if (!v && document.documentElement) v = document.documentElement.getAttribute('data-bainari-service-id') || '';
+    if (!v && document.body) v = document.body.getAttribute('data-bainari-service-id') || '';
+    return String(v || '').trim();
   }
 
-  async function getStatusData() {
+  function first(o, keys) {
+    for (var i = 0; o && i < keys.length; i++) {
+      if (o[keys[i]] !== undefined && o[keys[i]] !== null && String(o[keys[i]]).trim() !== '') return o[keys[i]];
+    }
+    return '';
+  }
+
+  function truthy(v) {
+    return v === true || v === 1 || String(v).toLowerCase() === 'true' ||
+      String(v).toLowerCase() === 'yes' || String(v) === '1' || String(v) === '有効';
+  }
+
+  function parseDate(v) {
+    if (!v) return null;
+    var d = new Date(v);
+    if (!isNaN(d.getTime())) return d;
+    var s = String(v).trim().replace(/年|月/g, '/').replace(/日/g, '');
+    d = new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function inWindow(start, end, now) {
+    var a = parseDate(start);
+    var b = parseDate(end);
+    return (!a || now >= a.getTime()) && (!b || now <= b.getTime());
+  }
+
+  function dateText(v) {
+    var d = parseDate(v);
+    return d ? d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日' : String(v || '');
+  }
+
+  function unwrap(raw) {
+    var data = raw;
+    for (var i = 0; i < 3 && data && typeof data === 'object'; i++) {
+      if (data.services || data.globalMaintenance || data.global_maintenance) break;
+      if (data.data && typeof data.data === 'object') data = data.data;
+      else if (data.payload && typeof data.payload === 'object') data = data.payload;
+      else if (data.result && typeof data.result === 'object') data = data.result;
+      else break;
+    }
+    return data || {};
+  }
+
+  function findService(data, id) {
+    if (!id) return null;
+    var list = Array.isArray(data.services) ? data.services :
+      (Array.isArray(data.serviceList) ? data.serviceList : []);
+    for (var i = 0; i < list.length; i++) {
+      var key = first(list[i], ['key', 'id', 'serviceId', 'serviceKey']);
+      if (String(key).trim() === id) return list[i];
+    }
+    if (data.service && typeof data.service === 'object') {
+      var oneKey = first(data.service, ['key', 'id', 'serviceId', 'serviceKey']);
+      if (String(oneKey).trim() === id) return data.service;
+    }
+    return null;
+  }
+
+  function globalConfig(data) {
+    var g = first(data, ['globalMaintenance', 'global_maintenance', 'global']);
+    if (g && typeof g === 'object') return g;
+    if (truthy(g)) return { enabled: true };
+    var m = data.maintenance;
+    if (m && typeof m === 'object' && !Array.isArray(m)) return m;
+    if (truthy(m)) return { enabled: true };
+    return {};
+  }
+
+  function isGlobalActive(data, g, now) {
+    var enabled = truthy(first(g, ['enabled', 'active', 'isActive', 'maintenanceEnabled'])) ||
+      truthy(first(data, ['globalMaintenanceEnabled', 'maintenanceEnabled']));
+    var status = String(first(g, ['status', 'state']) || '').toLowerCase();
+    if (status === 'メンテナンス中' || status === 'maintenance' || status === 'maintenance_mode') enabled = true;
+    var start = first(g, ['startAt', 'maintenanceStartAt', 'start', 'startsAt']) ||
+      first(data, ['globalMaintenanceStartAt', 'maintenanceStartAt']);
+    var end = first(g, ['endAt', 'maintenanceEndAt', 'end', 'endsAt']) ||
+      first(data, ['globalMaintenanceEndAt', 'maintenanceEndAt']);
+    return enabled && inWindow(start, end, now);
+  }
+
+  function isServiceActive(service, now) {
+    if (!service) return false;
+    var m = service.maintenance;
+    var enabled = truthy(first(service, ['maintenanceEnabled', 'isMaintenance', 'maintenanceActive']));
+    if (m && typeof m === 'object') enabled = enabled || truthy(first(m, ['enabled', 'active', 'isActive']));
+    else enabled = enabled || truthy(m);
+    var status = String(service.status || service.state || '').trim().toLowerCase();
+    if (status === 'メンテナンス中' || status === 'maintenance' || status === 'maintenance_mode') enabled = true;
+    if (!enabled) return false;
+    var start = first(service, ['maintenanceStartAt', 'maintenanceStart', 'startAt']) ||
+      first(m, ['startAt', 'start', 'maintenanceStartAt']);
+    var end = first(service, ['maintenanceEndAt', 'maintenanceEnd', 'scheduledEndAt', 'endAt']) ||
+      first(m, ['endAt', 'end', 'maintenanceEndAt']);
+    return inWindow(start, end, now);
+  }
+
+  function render(service, global) {
+    if (shown || !document.body) return;
+    shown = true;
+
+    var startAt = first(global, ['startAt', 'maintenanceStartAt', 'start', 'startsAt']) ||
+      first(service, ['maintenanceStartAt', 'maintenanceStart', 'startAt']);
+    var endAt = first(global, ['endAt', 'maintenanceEndAt', 'end', 'endsAt']) ||
+      first(service, ['maintenanceEndAt', 'maintenanceEnd', 'scheduledEndAt', 'endAt']);
+
+    document.title = 'メンテナンス中';
+    var style = document.createElement('style');
+    style.textContent = 'html,body{margin:0;min-height:100%;background:#f8f8f8;color:#333333;font-family:serif}body{min-height:100vh}#bainari-maintenance-center{text-align:center;padding:0 16px}#bainari-maintenance-center h2{font-size:1.5em;font-weight:bold;margin:0.83em 0}#bainari-maintenance-center p{line-height:1.6;margin:1em 0}';
+    document.head.appendChild(style);
+    document.body.setAttribute('bgcolor', '#f8f8f8');
+    document.body.setAttribute('text', '#333333');
+
+    var center = document.createElement('center');
+    center.id = 'bainari-maintenance-center';
+    for (var i = 0; i < 4; i++) center.appendChild(document.createElement('br'));
+    var h2 = document.createElement('h2');
+    h2.textContent = 'ただいまメンテナンス中です';
+    center.appendChild(h2);
+
+    var p = document.createElement('p');
+    p.appendChild(document.createTextNode('現在、システムメンテナンスを実施しております。'));
+    p.appendChild(document.createElement('br'));
+    p.appendChild(document.createTextNode('ご不便をおかけいたしますが、'));
+    p.appendChild(document.createElement('br'));
+    p.appendChild(document.createTextNode('しばらく経ってから再度アクセスしてください。'));
+    if (startAt || endAt) {
+      p.appendChild(document.createElement('br'));
+      p.appendChild(document.createElement('br'));
+      p.appendChild(document.createTextNode('メンテナンス期間：' + (startAt ? dateText(startAt) : '') +
+        (startAt && endAt ? ' ～ ' : '') + (endAt ? dateText(endAt) : (!startAt ? '終了日時未定' : ''))));
+    }
+    center.appendChild(p);
+    document.body.replaceChildren(center);
+  }
+
+  function restore() {
+    if (shown) location.reload();
+  }
+
+  async function check() {
+    if (busy) return;
+    busy = true;
     var controller = new AbortController();
-    var timeoutId = setTimeout(function () {
-      controller.abort();
-    }, REQUEST_TIMEOUT);
-
+    var timeout = setTimeout(function () { controller.abort(); }, TIMEOUT);
     try {
-      var url = new URL(STATUS_API_URL);
+      var url = new URL(API);
       url.searchParams.set('_', String(Date.now()));
-
       var response = await fetch(url.toString(), {
         method: 'GET',
         cache: 'no-store',
@@ -104,49 +189,34 @@
         mode: 'cors',
         signal: controller.signal
       });
-
-      if (!response.ok) {
-        throw new Error('ステータスAPIの応答エラー: HTTP ' + response.status);
-      }
-      return await response.json();
-    } finally {
-      clearTimeout(timeoutId);
-    }
-  }
-
-  async function checkStatus() {
-    if (checking) return;
-    checking = true;
-
-    try {
-      var data = await getStatusData();
-      if (!data || !Array.isArray(data.services)) {
-        throw new Error('APIのJSONに services 配列がありません。');
-      }
-
-      var service = data.services.find(function (item) {
-        return item && String(item.key).trim() === TARGET_KEY;
-      });
-
-      if (!service) {
-        console.warn('[BAINARI maintenance] 対象サービスが見つかりません: ' + TARGET_KEY);
-        return;
-      }
-
-      var status = String(service.status || '').trim();
-      if (status === 'メンテナンス中') {
-        showMaintenance();
-      } else if (status === '稼働中') {
-        hideMaintenance();
-      }
-      // その他の状態・取得エラーでは、現在の表示を変更しません。
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      var raw = await response.json();
+      var data = unwrap(raw);
+      var id = serviceId();
+      var service = findService(data, id);
+      var global = globalConfig(data);
+      var now = Date.now();
+      var globalActive = isGlobalActive(data, global, now);
+      var serviceActive = isServiceActive(service, now);
+      if (globalActive || serviceActive) render(service || {}, globalActive ? global : {});
+      else if (shown) restore();
     } catch (error) {
-      console.warn('[BAINARI maintenance] 稼働状況を確認できませんでした。', error);
+      console.warn('[BAINARI] 共通メンテナンス情報を取得できませんでした。', error);
     } finally {
-      checking = false;
+      clearTimeout(timeout);
+      busy = false;
     }
   }
 
-  checkStatus();
-  window.setInterval(checkStatus, CHECK_INTERVAL);
+  function start() {
+    check();
+    if (timerId) clearInterval(timerId);
+    timerId = setInterval(check, INTERVAL);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else {
+    start();
+  }
 })();
