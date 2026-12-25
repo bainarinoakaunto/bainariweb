@@ -404,65 +404,6 @@
             }
         }
 
-        /* ===== アクセス情報記録通知 ===== */
-
-        #accessRecordNotice {
-            position:fixed;
-            left:16px;
-            right:16px;
-            bottom:78px;
-            z-index:3000;
-            display:none;
-            align-items:center;
-            justify-content:space-between;
-            gap:16px;
-            padding:14px 16px;
-            background:rgba(21,25,34,0.97);
-            color:var(--text-main);
-            border:1px solid var(--border-color);
-            border-radius:12px;
-            box-shadow:0 8px 30px rgba(0,0,0,.35);
-            backdrop-filter:blur(8px);
-        }
-
-        .access-record-text {
-            font-size:.82rem;
-            line-height:1.55;
-        }
-
-        .access-record-ok {
-            flex:0 0 auto;
-            border:0;
-            border-radius:7px;
-            padding:9px 18px;
-            background:var(--primary-blue);
-            color:#fff;
-            font-weight:700;
-            cursor:pointer;
-        }
-
-        .access-record-ok:hover {
-            opacity:.9;
-        }
-
-        @media (max-width:768px) {
-            #accessRecordNotice {
-                left:10px;
-                right:10px;
-                bottom:76px;
-                padding:12px;
-                align-items:flex-end;
-            }
-
-            .access-record-text {
-                font-size:.75rem;
-            }
-
-            .access-record-ok {
-                padding:8px 14px;
-            }
-        }
-
         /* 取引履歴バックアップ / 復旧 */
 
         .trade-backup-panel {
@@ -1333,17 +1274,7 @@
 </form>
 
 
-<div
-    id="accessRecordNotice"
-    role="dialog"
-    aria-label="アクセス情報の記録について"
->
-
-    <div class="access-record-text">
-        このサイトでは、アクセス日時・ページURL・ページタイトル・端末・OS・ブラウザ等のアクセス情報を記録しています。
-    </div>
-
-    <button
+<button
         type="button"
         class="access-record-ok"
         id="accessRecordOk"
